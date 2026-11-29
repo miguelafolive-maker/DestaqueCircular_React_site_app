@@ -1,32 +1,37 @@
+import { useMemo, useState } from "react";
 import { useOutletContext } from "react-router-dom";
+import DetalhesServico from "./DetalhesServico";
 
 export default function AreaCliente({
   username: usernameProp,
-  proximoAgendamento = {
-    descricao: "Próximo transporte a ser realizado",
-    localizacao: "Localização",
-    data: "Data",
-  },
   onNavigate: onNavigateProp,
-  onVerDetalhes = () => {},
 }) {
   const outlet = useOutletContext() || {};
   const username = usernameProp ?? outlet.user?.nome ?? "username";
   const onNavigate = onNavigateProp ?? outlet.onNavigate ?? (() => {});
-  
+  const agendamentos = outlet.agendamentos || [];
+  const onAtualizarAgendamento = outlet.onAtualizarAgendamento || (() => {});
+
+  const [detalhesAberto, setDetalhesAberto] = useState(null);
+
+  const proximoAgendamento = useMemo(() => {
+    if (!agendamentos.length) return null;
+    const ordenados = [...agendamentos].sort((a, b) =>
+      a.timestamp.localeCompare(b.timestamp)
+    );
+    return ordenados[0];
+  }, [agendamentos]);
+
   return (
     <section className="w-full max-w-5xl mx-auto py-4 sm:py-6">
-      {/* Saudação */}
       <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight mb-7">
         Olá, “{username}”
       </h1>
 
-      {/* Banner: Próximo Agendamento */}
       {proximoAgendamento && (
         <div className="bg-white rounded-md border border-slate-200 shadow-xs px-5 py-4 mb-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="flex items-start sm:items-center gap-3.5 min-w-0">
             <span className="mt-0.5 sm:mt-0 text-slate-700 shrink-0" aria-hidden="true">
-              {/* Ícone de chave */}
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 className="w-5 h-5"
@@ -48,14 +53,16 @@ export default function AreaCliente({
                 Próximo Agendamento
               </p>
               <p className="text-xs text-slate-500 truncate sm:whitespace-normal mt-0.5">
-                “{proximoAgendamento.descricao}” - “{proximoAgendamento.localizacao}” - “{proximoAgendamento.data}”
+                {proximoAgendamento.tipoServico} ({proximoAgendamento.carga}) -{" "}
+                {proximoAgendamento.origem} &rarr; {proximoAgendamento.destino} -{" "}
+                {proximoAgendamento.dataTexto} às {proximoAgendamento.hora}
               </p>
             </div>
           </div>
 
           <button
             type="button"
-            onClick={() => onVerDetalhes(proximoAgendamento)}
+            onClick={() => setDetalhesAberto(proximoAgendamento)}
             className="btn btn-sm bg-[#062c43] hover:bg-[#093d5c] text-white border-none rounded-md px-4 font-medium shrink-0 self-end sm:self-auto"
           >
             Ver Detalhes
@@ -63,9 +70,7 @@ export default function AreaCliente({
         </div>
       )}
 
-      {/* Grelha de 3 Cartões */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {/* Cartão 1: Simulador */}
         <article className="card bg-white rounded-md border border-slate-200 shadow-xs p-6 flex flex-col justify-between">
           <div>
             <div className="text-slate-800 mb-3" aria-hidden="true">
@@ -103,7 +108,6 @@ export default function AreaCliente({
           </div>
         </article>
 
-        {/* Cartão 2: Agendamentos */}
         <article className="card bg-white rounded-md border border-slate-200 shadow-xs p-6 flex flex-col justify-between">
           <div>
             <div className="text-slate-800 mb-3" aria-hidden="true">
@@ -141,7 +145,6 @@ export default function AreaCliente({
           </div>
         </article>
 
-        {/* Cartão 3: Histórico de Serviços */}
         <article className="card bg-white rounded-md border border-slate-200 shadow-xs p-6 flex flex-col justify-between">
           <div>
             <div className="text-slate-800 mb-3" aria-hidden="true">
@@ -181,6 +184,15 @@ export default function AreaCliente({
           </div>
         </article>
       </div>
+
+      <DetalhesServico
+        agendamento={detalhesAberto}
+        onClose={() => setDetalhesAberto(null)}
+        onReagendar={(item) => {
+          setDetalhesAberto(null);
+          onNavigate("agendamentos");
+        }}
+      />
     </section>
   );
 }

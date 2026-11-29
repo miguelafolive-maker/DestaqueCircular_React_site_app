@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useNavigate, useOutletContext } from "react-router-dom";
 import DetalhesServico from "./DetalhesServico";
 
 const HISTORICO_INICIAL = [
@@ -44,9 +45,22 @@ const HISTORICO_INICIAL = [
 ];
 
 export default function HistoricoServicos({
-  onBackToAreaCliente = () => {},
-  onRepetirServico = () => {},
+  onBackToAreaCliente: onBackProp,
+  onRepetirServico: onRepetirProp,
 }) {
+  const outlet = useOutletContext() || {};
+  const navigate = useNavigate();
+
+  const onBackToAreaCliente =
+    onBackProp ?? (() => outlet.onNavigate?.("area-cliente"));
+
+  const onRepetirServico =
+    onRepetirProp ??
+    ((item) =>
+      navigate("/simulador/formulario", {
+        state: { servicoRepetir: item },
+      }));
+
   const [pesquisa, setPesquisa] = useState("");
   const [filtroEstado, setFiltroEstado] = useState("todos");
   const [filtroTipo, setFiltroTipo] = useState("todos");
@@ -101,7 +115,6 @@ export default function HistoricoServicos({
 
   return (
     <section className="w-full max-w-6xl mx-auto py-3 sm:py-5">
-      {/* Cabeçalho */}
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6">
         <div>
           <nav
@@ -129,7 +142,6 @@ export default function HistoricoServicos({
           </p>
         </div>
 
-        {/* Resumo rápido */}
         <div className="bg-white rounded-md border border-slate-200 shadow-xs px-4 py-2.5 flex items-center gap-4 text-xs self-start sm:self-auto">
           <div>
             <span className="block text-[11px] text-slate-400">
@@ -151,7 +163,6 @@ export default function HistoricoServicos({
         </div>
       </div>
 
-      {/* Barra de Filtros */}
       <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 mb-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
         <div className="lg:col-span-5">
           <label className="block text-[11px] font-semibold text-slate-600 mb-1">
@@ -211,7 +222,6 @@ export default function HistoricoServicos({
         </div>
       </div>
 
-      {/* Tabela de Histórico */}
       <div className="bg-white rounded-md border border-slate-200 shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="table w-full text-left border-collapse">
@@ -296,7 +306,6 @@ export default function HistoricoServicos({
         </div>
       </div>
 
-      {/* Rodapé informativo */}
       <p className="text-[11px] text-slate-400 mt-3">
         {servicosFiltrados.length}{" "}
         {servicosFiltrados.length === 1
@@ -305,7 +314,6 @@ export default function HistoricoServicos({
         &middot; Datas e horas de Portugal Continental.
       </p>
 
-      {/* Pop-up reutilizado: DetalhesServico */}
       <DetalhesServico
         agendamento={servicoDetalhes}
         onClose={() => setServicoDetalhes(null)}

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useOutletContext } from "react-router-dom";
 
 const ITENS_SIMULADOR = [
   {
@@ -27,7 +28,10 @@ const ITENS_SIMULADOR = [
   },
 ];
 
-export default function SimuladorHome({ onStart = () => {} }) {
+export default function SimuladorHome({ onStart: onStartProp }) {
+  const outlet = useOutletContext() || {};
+  const onStart =
+    onStartProp ?? (() => outlet.onNavigate?.("simulador-form"));
   const [abertoId, setAbertoId] = useState(null);
 
   const toggleItem = (id) => {
@@ -36,7 +40,6 @@ export default function SimuladorHome({ onStart = () => {} }) {
 
   return (
     <section className="w-full max-w-5xl mx-auto py-4 sm:py-6">
-      {/* Cabeçalho */}
       <div className="mb-8">
         <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
           Bem vindo ao nosso Simulador!
@@ -46,15 +49,13 @@ export default function SimuladorHome({ onStart = () => {} }) {
         </p>
       </div>
 
-      {/* Layout de 2 Colunas: Acordeão à Esquerda + Cartão Simulador à Direita */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-7">
           <h3 className="text-base font-bold text-slate-900">F.A.Q. (Perguntas Frequentes)</h3>
           <p className="text-xs sm:text-sm text-slate-500 mt-1 mb-4">
             Antes de começar pode ler a informação adicional para a inserção de dados abaixo &darr;
           </p>
-          {/* Lista Expansível (Estilo Acordeão) */}
-          <div className="lg:col-span-7 bg-white rounded-md border border-slate-200 shadow-xs overflow-hidden divide-y divide-slate-200">
+          <div className="bg-white rounded-md border border-slate-200 shadow-xs overflow-hidden divide-y divide-slate-200">
             {ITENS_SIMULADOR.map((item) => {
               const estaAberto = abertoId === item.id;
 
@@ -70,14 +71,8 @@ export default function SimuladorHome({ onStart = () => {} }) {
                       <div className="text-sm font-semibold text-slate-900">
                         {item.titulo}
                       </div>
-                      {item.subtitulo && (
-                        <div className="text-xs text-slate-500 mt-0.5">
-                          {item.subtitulo}
-                        </div>
-                      )}
                     </div>
 
-                    {/* Seta / Chevron */}
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
                       className={`w-4 h-4 text-slate-600 shrink-0 transition-transform duration-200 ${
@@ -105,7 +100,6 @@ export default function SimuladorHome({ onStart = () => {} }) {
           </div>
         </div>
 
-        {/* Cartão Lateral: Simulador */}
         <div className="lg:col-span-5 flex justify-center lg:justify-end">
           <div className="card bg-white rounded-md border border-slate-200 shadow-xs w-full max-w-sm p-8 text-center flex flex-col items-center">
             <div className="text-slate-900 mb-3" aria-hidden="true">

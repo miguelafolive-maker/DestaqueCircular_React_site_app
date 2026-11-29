@@ -1,21 +1,44 @@
 import { useState } from "react";
+import { useLocation, useOutletContext } from "react-router-dom";
 
-const TIPOS_SERVICO = ["Mudança", "Transporte de mercadorias", "Recolha / Entrega"];
+const TIPOS_SERVICO = [
+  "Mudança",
+  "Transporte de mercadorias",
+  "Recolha / Entrega",
+];
 const TIPOS_VEICULO = ["Carrinha", "Camião ligeiro", "Camião pesado"];
 
 export default function SimuladorForm({
-  onBackToAreaCliente = () => {},
-  onAgendar = () => {},
+  onBackToAreaCliente: onBackProp,
+  onAgendar: onAgendarProp,
 }) {
+  const outlet = useOutletContext() || {};
+  const location = useLocation();
+  const servicoBase = location.state?.servicoRepetir || {};
+
+  const onBackToAreaCliente =
+    onBackProp ?? (() => outlet.onNavigate?.("area-cliente"));
+
+  const onAgendar =
+    onAgendarProp ??
+    ((dadosSimulacao) => {
+      outlet.onAdicionarAgendamento?.(dadosSimulacao);
+      outlet.onNavigate?.("agendamentos");
+    });
+
   const [formData, setFormData] = useState({
-    tipoServico: "Mudança",
-    tipoVeiculo: "Carrinha",
-    origem: "",
-    destino: "",
+    tipoServico: TIPOS_SERVICO.includes(servicoBase.tipoServico)
+      ? servicoBase.tipoServico
+      : "Mudança",
+    tipoVeiculo: TIPOS_VEICULO.includes(servicoBase.veiculo)
+      ? servicoBase.veiculo
+      : "Carrinha",
+    origem: servicoBase.origem || "",
+    destino: servicoBase.destino || "",
     dia: "",
     mes: "",
     ano: "",
-    cargaDescricao: "",
+    cargaDescricao: servicoBase.carga || "",
   });
 
   const [simulacao, setSimulacao] = useState({
@@ -58,7 +81,10 @@ export default function SimuladorForm({
     <section className="w-full max-w-6xl mx-auto py-3 sm:py-5">
       {/* Breadcrumb + Título */}
       <div className="mb-6">
-        <nav aria-label="Breadcrumb" className="text-xs text-slate-500 mb-2 flex items-center gap-1.5">
+        <nav
+          aria-label="Breadcrumb"
+          className="text-xs text-slate-500 mb-2 flex items-center gap-1.5"
+        >
           <button
             type="button"
             onClick={onBackToAreaCliente}
@@ -125,7 +151,7 @@ export default function SimuladorForm({
             </select>
           </div>
 
-          {/* Origem */}
+          {/* Origem e Destino */}
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
             <div className="sm:col-span-6">
               <label className="block text-xs font-semibold text-slate-700 mb-1">
@@ -219,7 +245,6 @@ export default function SimuladorForm({
             Resultado da simulação
           </h2>
 
-          {/* Área de Mapa / Percurso */}
           <div className="relative h-44 rounded-md border border-slate-200 overflow-hidden bg-slate-100 flex items-end p-3">
             <div
               aria-hidden="true"
@@ -234,7 +259,6 @@ export default function SimuladorForm({
             </span>
           </div>
 
-          {/* Métricas: Distância, Duração, Preço */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
@@ -276,7 +300,6 @@ export default function SimuladorForm({
             </div>
           </div>
 
-          {/* Botão Agendar este serviço */}
           <button
             type="button"
             disabled={!simulacao.calculada}

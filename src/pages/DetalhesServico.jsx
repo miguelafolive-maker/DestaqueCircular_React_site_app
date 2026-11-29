@@ -28,7 +28,7 @@ export default function DetalhesServico({
           id="modal-detalhes-titulo"
           className="text-lg font-bold text-slate-900"
         >
-          Detalhes do serviço
+          Detalhes do  serviço
         </h3>
         <p className="text-xs text-slate-400 mt-0.5 mb-3">
           {agendamento.id}

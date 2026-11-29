@@ -6,7 +6,7 @@ import Login from "./pages/Login";
 import AreaCliente from "./pages/AreaCliente";
 import SimuladorHome from "./pages/Simulador";
 import SimuladorForm from "./pages/SimuladorForm";
-import Agendamentos from "./pages/Agendamentos";
+import Agendamentos from "./pages/Agendamento";
 import HistoricoServicos from "./pages/HistoricoServicos";
 
 const AGENDAMENTOS_INICIAIS = [

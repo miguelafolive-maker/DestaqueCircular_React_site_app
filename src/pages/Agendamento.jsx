@@ -1,65 +1,25 @@
 import { useMemo, useState } from "react";
+import { useOutletContext } from "react-router-dom";
 import DetalhesServico from "./DetalhesServico";
 import ReagendarServico from "./ReagendarServico";
 
-const AGENDAMENTOS_INICIAIS = [
-  {
-    id: "DC-2026-0145",
-    tipoServico: "Mudança",
-    veiculo: "Carrinha",
-    origem: "Lisboa",
-    destino: "Almada",
-    carga: "Apartamento T2",
-    dataDestaqueDia: "23 NOV.",
-    dataTexto: "23 nov. 2026",
-    hora: "09:00",
-    timestamp: "2026-11-23T09:00:00",
-    estado: "Confirmado",
-    valor: "A confirmar",
-  },
-  {
-    id: "DC-2026-0151",
-    tipoServico: "Transporte",
-    veiculo: "Carrinha",
-    origem: "Sintra",
-    destino: "Lisboa",
-    carga: "12 caixas",
-    dataDestaqueDia: "26 NOV.",
-    dataTexto: "26 nov. 2026",
-    hora: "14:30",
-    timestamp: "2026-11-26T14:30:00",
-    estado: "Confirmado",
-    valor: "95,00 €",
-  },
-  {
-    id: "DC-2026-0158",
-    tipoServico: "Mudança",
-    veiculo: "Camião ligeiro",
-    origem: "Sintra",
-    destino: "Cascais",
-    carga: "Apartamento T3",
-    dataDestaqueDia: "02 DEZ.",
-    dataTexto: "02 dez. 2026",
-    hora: "10:00",
-    timestamp: "2026-12-02T10:00:00",
-    estado: "Por confirmar",
-    valor: "A confirmar",
-  },
-];
-
 export default function Agendamentos({
-  onBackToAreaCliente = () => {},
-  onNovoAgendamento = () => {},
+  onBackToAreaCliente: onBackProp,
+  onNovoAgendamento: onNovoProp,
 }) {
-  const [lista, setLista] = useState(AGENDAMENTOS_INICIAIS);
+  const outlet = useOutletContext() || {};
+  const lista = outlet.agendamentos || [];
+  const onAtualizarAgendamento = outlet.onAtualizarAgendamento || (() => {});
+  const onBackToAreaCliente =
+    onBackProp ?? (() => outlet.onNavigate?.("area-cliente"));
+  const onNovoAgendamento =
+    onNovoProp ?? (() => outlet.onNavigate?.("simulador-form"));
 
-  // Filtros
   const [pesquisa, setPesquisa] = useState("");
   const [filtroEstado, setFiltroEstado] = useState("todos");
   const [filtroTipo, setFiltroTipo] = useState("todos");
   const [ordenacao, setOrdenacao] = useState("proxima");
 
-  // Estados dos modais
   const [agendamentoDetalhes, setAgendamentoDetalhes] = useState(null);
   const [agendamentoReagendar, setAgendamentoReagendar] = useState(null);
 
@@ -104,17 +64,7 @@ export default function Agendamentos({
   };
 
   const handleConfirmarReagendamento = (dadosAtualizados) => {
-    setLista((prev) =>
-      prev.map((item) =>
-        item.id === dadosAtualizados.id
-          ? {
-              ...item,
-              ...dadosAtualizados,
-              estado: "Por confirmar",
-            }
-          : item
-      )
-    );
+    onAtualizarAgendamento(dadosAtualizados);
     setAgendamentoReagendar(null);
   };
 
@@ -135,7 +85,6 @@ export default function Agendamentos({
 
   return (
     <section className="w-full max-w-6xl mx-auto py-3 sm:py-5">
-      {/* Cabeçalho + Botão Novo agendamento */}
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6">
         <div>
           <nav
@@ -170,7 +119,6 @@ export default function Agendamentos({
         </button>
       </div>
 
-      {/* Cartão Destaque: PRÓXIMO AGENDAMENTO */}
       {proximoAgendamento && (
         <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 sm:p-5 mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div className="flex items-center gap-4 sm:gap-5">
@@ -211,7 +159,6 @@ export default function Agendamentos({
         </div>
       )}
 
-      {/* Barra de Filtros */}
       <div className="bg-white rounded-md border border-slate-200 shadow-xs p-4 mb-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
         <div className="lg:col-span-5">
           <label className="block text-[11px] font-semibold text-slate-600 mb-1">
@@ -271,7 +218,6 @@ export default function Agendamentos({
         </div>
       </div>
 
-      {/* Tabela de Agendamentos */}
       <div className="bg-white rounded-md border border-slate-200 shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="table w-full text-left border-collapse">
@@ -351,14 +297,12 @@ export default function Agendamentos({
         </div>
       </div>
 
-      {/* Rodapé informativo */}
       <p className="text-[11px] text-slate-400 mt-3">
         {agendamentosFiltrados.length}{" "}
         {agendamentosFiltrados.length === 1 ? "agendamento" : "agendamentos"}{" "}
         &middot; Datas e horas de Portugal Continental.
       </p>
 
-      {/* Componentes de Pop-up */}
       <DetalhesServico
         agendamento={agendamentoDetalhes}
         onClose={() => setAgendamentoDetalhes(null)}
